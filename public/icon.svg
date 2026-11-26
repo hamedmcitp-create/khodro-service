@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- پس‌زمینه با گوشه گرد — maskable -->
+  <rect width="512" height="512" fill="#10b981" rx="96"/>
+  <!-- آیکون خودرو ساده -->
+  <g transform="translate(96, 156)" fill="white">
+    <!-- بدنه خودرو -->
+    <path d="M40 80 L60 30 Q70 20 90 20 L240 20 Q270 20 285 40 L320 80 L300 80 Q300 110 280 110 L60 110 Q40 110 40 80 Z" opacity="0.95"/>
+    <!-- شیشه -->
+    <path d="M85 30 L130 30 L130 75 L70 75 Z" fill="#10b981"/>
+    <path d="M140 30 L235 30 L260 75 L140 75 Z" fill="#10b981"/>
+    <!-- چرخ جلو -->
+    <circle cx="90" cy="130" r="30" fill="white"/>
+    <circle cx="90" cy="130" r="14" fill="#10b981"/>
+    <!-- چرخ عقب -->
+    <circle cx="250" cy="130" r="30" fill="white"/>
+    <circle cx="250" cy="130" r="14" fill="#10b981"/>
+  </g>
+</svg>
