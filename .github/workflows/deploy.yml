@@ -1,0 +1,73 @@
+# ==========================================================================
+# GitHub Actions Workflow — build و deploy خودکار Next.js روی GitHub Pages
+#
+# وقتی کد را به GitHub push می‌کنی، این workflow خودکار اجرا می‌شود:
+#   ۱. پروژه را با npm ci و npm run build می‌سازد
+#   ۲. خروجی استاتیک (پوشه out/) را به GitHub Pages می‌فرستد
+#   ۳. GitHub Pages آن را سرو می‌کند
+# ==========================================================================
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch: # اجازه اجرای دستی از تب Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# فقط یک deployment همزمان
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with Next.js
+        env:
+          # basePath را بر اساس نام مخزن تنظیم می‌کنیم
+          # مثلاً اگر مخزن khodro-service است، basePath می‌شود /khodro-service
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          # اگر Supabase را تنظیم کرده‌ای، کلیدها را از Secrets می‌خواند:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
+
+      - name: List build output
+        run: ls -la out/
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
